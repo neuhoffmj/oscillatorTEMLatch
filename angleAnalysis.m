@@ -1,9 +1,10 @@
-% for bp = [0 5 6 7 8 9 11 13 19]
+
 
 clear
-close all
-clc
 
+for bp = ["000600_000000", "000700_000000"]
+clc
+close all    
 inputSpreadsheet000000_001500MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/000_0150 crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet001500_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/0150_000 crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet000700_000600MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/070_060 crops/Cropped_Images/NN/angles.csv";
@@ -11,8 +12,8 @@ inputSpreadsheet000600_000700MLCorrected = "C:/Users/viper/Documents/Research/Da
 inputSpreadsheet000600_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-08-28 Oscillator/L6 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet000700_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-09-23 Oscillator/L7 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
 
-bp = ['000600_000000'];
-inputSpreadsheet = inputSpreadsheet000600_000000MLCorrected;
+% bp = ['000600_000000'];
+% inputSpreadsheet = inputSpreadsheet000600_000000MLCorrected;
 
 startingDir = "C:/Users/viper/Documents/Research/Data/TEM/Angle Analysis/Publishable Neu Osc Diff";
 ML = true;
@@ -26,7 +27,7 @@ plotSide = 'left';
 latches = 1;
 
 
-% eval(strcat('inputSpreadsheet = inputSpreadsheet',num2str(bp),'MLcorrected;'));
+eval(strcat('inputSpreadsheet = inputSpreadsheet',num2str(bp),'MLCorrected;'));
 
 saveDir = strcat(startingDir,"/", bp);
 if (ML && ~corrected)
@@ -224,8 +225,8 @@ rawTable = table(leftAngle, centerAngle, rightAngle);
 correctedTable = table(leftAngle_strut_correction, centerAngle_strut_correction, rightAngle_strut_correction);
 % strutlessTable = table(leftAngle_strutless, centerAngle_strutless, rightAngle_strutless);
 
-writetable(rawTable, strcat(specificDir,sprintf('%s bp_rawAngles.csv',bp)))
-writetable(correctedTable, strcat(specificDir,sprintf('%s bp_correctedAngles.csv',bp)))
+% writetable(rawTable, strcat(specificDir,sprintf('%s bp_rawAngles.csv',bp)))
+% writetable(correctedTable, strcat(specificDir,sprintf('%s bp_correctedAngles.csv',bp)))
 % writetable(strutlessTable, strcat(specificDir,sprintf('%dbp_strutlessAnges.csv',bp)))
 %% Gaussian Mixture using Expectation Maximization Fitting (means unconstrained)
 
@@ -280,16 +281,17 @@ end
 
 if latches==1
     lb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
-    ub = [23, 9, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+    ub = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
     a=leftAngle_strut_correction;
     % * * * * * * * * **%to here** * * * * * * * *
     %get the pdf
     [CdfF,CdfX] = ecdf(a,'Function','cdf');
     BinInfo.rule = 3;
     BinInfo.nbins = 22;  
+    manualBins = 0:5:100;
     % binwidth = 5.6;% * * * * * * * * **%bar #** * * * * * * * *
     [~,BinEdge] = internal.stats.histbins(a,[],[],BinInfo,CdfF,CdfX);
-    [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',BinEdge);
+    [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',manualBins);
     % save('Testdataforfitting2G.mat','BinHeight','BinCenter')
     %% 
     
@@ -480,4 +482,6 @@ if saveClosedFrac
     end    
 end
 
-% end
+disp('Left > 85:')
+find(leftAngle>85)*3
+end

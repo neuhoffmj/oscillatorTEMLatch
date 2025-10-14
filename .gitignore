@@ -1,2 +1,4 @@
 *.mlx
 **.png
+**correctedAngles.csv
+**rawAngles.csv
