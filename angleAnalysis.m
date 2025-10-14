@@ -1,14 +1,12 @@
-
-
 clear
 
-for bp = ["000600_000000", "000700_000000"]
-clc
+for bp = ["000600_000000", "000700_000000", "001500_000000", "000000_001500"]
+% clc
 close all    
 inputSpreadsheet000000_001500MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/000_0150 crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet001500_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/0150_000 crops/Cropped_Images/NN/angles.csv";
-inputSpreadsheet000700_000600MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/070_060 crops/Cropped_Images/NN/angles.csv";
-inputSpreadsheet000600_000700MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-29 Osc Single Molecule/6_7/56kx crops/Cropped_Images/NN/angles.csv";
+% inputSpreadsheet000700_000600MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/070_060 crops/Cropped_Images/NN/angles.csv";
+% inputSpreadsheet000600_000700MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-29 Osc Single Molecule/6_7/56kx crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet000600_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-08-28 Oscillator/L6 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet000700_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-09-23 Oscillator/L7 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
 
@@ -282,55 +280,55 @@ end
 if latches==1
     lb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
     ub = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
-    a=leftAngle_strut_correction;
-    % * * * * * * * * **%to here** * * * * * * * *
-    %get the pdf
-    [CdfF,CdfX] = ecdf(a,'Function','cdf');
-    BinInfo.rule = 3;
-    BinInfo.nbins = 22;  
-    manualBins = 0:5:100;
-    % binwidth = 5.6;% * * * * * * * * **%bar #** * * * * * * * *
-    [~,BinEdge] = internal.stats.histbins(a,[],[],BinInfo,CdfF,CdfX);
-    [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',manualBins);
-    % save('Testdataforfitting2G.mat','BinHeight','BinCenter')
-    %% 
+    plotLSQ(leftAngle_strut_correction, lb, ub, specificDir, bp)
+    % % * * * * * * * * **%to here** * * * * * * * *
+    % %get the pdf
+    % [CdfF,CdfX] = ecdf(a,'Function','cdf');
+    % BinInfo.rule = 3;
+    % BinInfo.nbins = 22;  
+    % manualBins = 0:5:100;
+    % % binwidth = 5.6;% * * * * * * * * **%bar #** * * * * * * * *
+    % [~,BinEdge] = internal.stats.histbins(a,[],[],BinInfo,CdfF,CdfX);
+    % [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',manualBins);
+    % % save('Testdataforfitting2G.mat','BinHeight','BinCenter')
+    % %% 
     
-    %get the mu sigma by transfering the original problem into optimization problem
-    xopt=sol_opt3(BinHeight,BinCenter, lb, ub);
-    %% 
+    % %get the mu sigma by transfering the original problem into optimization problem
+    % xopt=sol_opt3(BinHeight,BinCenter, lb, ub);
+    % %% 
     
-    %plot the results
-    gaussianMixtureLSQ = figure('Position', [500 500 900 500]);
-    bar(BinCenter,BinHeight)
-    hold on
-    mu1=xopt(1);
-    sigma1=xopt(2);
-    mu2=xopt(3);
-    sigma2=xopt(4);
-    a = xopt(5);
-    b = xopt(6);
+    % %plot the results
+    % gaussianMixtureLSQ = figure('Position', [500 500 900 500]);
+    % bar(BinCenter,BinHeight)
+    % hold on
+    % mu1=xopt(1);
+    % sigma1=xopt(2);
+    % mu2=xopt(3);
+    % sigma2=xopt(4);
+    % a = xopt(5);
+    % b = xopt(6);
     
-    x=0:1:180;      %specify the x domain
-    y1=a./sqrt(2.*pi.*sigma1.^2).*exp(-(x-mu1).^2./(2.*sigma1.^2));
-    y2=b./sqrt(2.*pi.*sigma2.^2).*exp(-(x-mu2).^2./(2.*sigma2.^2));
-    y=y1+y2;
+    % x=0:1:180;      %specify the x domain
+    % y1=a./sqrt(2.*pi.*sigma1.^2).*exp(-(x-mu1).^2./(2.*sigma1.^2));
+    % y2=b./sqrt(2.*pi.*sigma2.^2).*exp(-(x-mu2).^2./(2.*sigma2.^2));
+    % y=y1+y2;
     
     
-    plot(x,y1,'r','LineWidth',3);
-    hold on
-    plot(x,y2,'g','LineWidth',3);
-    hold on
-    plot(x,y,'k','LineWidth',3);
-    hold on
-    lgd = legend('Angles','G1','G2','Mix');
-    title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf('μ1 = %.1f',mu1), sprintf('μ2 = %.1f',mu2)})
-    xlabel('Angle (Degrees)')
-    ylabel('Frequency')
-    xlim([0 100])
-    xticks([0:10:100])
-    title(strcat(num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(numCorrectedStructures), " Structures"), 'Interpreter','none')
-    set(gca, 'linewidth', 2, 'fontweight','bold', 'fontsize',16)
-    saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), " bp Gaussian Mixture (LSQ)"), 'png')
+    % plot(x,y1,'r','LineWidth',3);
+    % hold on
+    % plot(x,y2,'g','LineWidth',3);
+    % hold on
+    % plot(x,y,'k','LineWidth',3);
+    % hold on
+    % lgd = legend('Angles','G1','G2','Mix');
+    % title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf('μ1 = %.1f',mu1), sprintf('μ2 = %.1f',mu2)})
+    % xlabel('Angle (Degrees)')
+    % ylabel('Frequency')
+    % xlim([0 100])
+    % xticks([0:10:100])
+    % title(strcat("Left Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(numCorrectedStructures), " Structures"), 'Interpreter','none')
+    % set(gca, 'linewidth', 2, 'fontweight','bold', 'fontsize',16)
+    % saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), " bp Gaussian Mixture (LSQ)"), 'png')
 end
 %% 3 Gaussian Mixture using Least Squares Fitting (means bounded)
 
@@ -482,6 +480,57 @@ if saveClosedFrac
     end    
 end
 
-disp('Left > 85:')
-find(leftAngle>85)*3
+% disp('Left > 85:')
+% find(leftAngle>85)*3
+end
+function plotLSQ(angleData, lb, ub, specificDir, bp)
+    a=angleData;
+    % * * * * * * * * **%to here** * * * * * * * *
+    %get the pdf
+    [CdfF,CdfX] = ecdf(a,'Function','cdf');
+    BinInfo.rule = 3;
+    BinInfo.nbins = 22;  
+    manualBins = 0:5:100;
+    % binwidth = 5.6;% * * * * * * * * **%bar #** * * * * * * * *
+    [~,BinEdge] = internal.stats.histbins(a,[],[],BinInfo,CdfF,CdfX);
+    [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',manualBins);
+    % save('Testdataforfitting2G.mat','BinHeight','BinCenter')
+    %% 
+
+    %get the mu sigma by transfering the original problem into optimization problem
+    xopt=twoGaussMixMinSquare(BinHeight,BinCenter, lb, ub);
+    %% 
+
+    %plot the results
+    gaussianMixtureLSQ = figure('Position', [500 500 900 500]);
+    bar(BinCenter,BinHeight)
+    hold on
+    mu1=xopt(1);
+    sigma1=xopt(2);
+    mu2=xopt(3);
+    sigma2=xopt(4);
+    a = xopt(5);
+    b = xopt(6);
+
+    x=0:1:180;      %specify the x domain
+    y1=a./sqrt(2.*pi.*sigma1.^2).*exp(-(x-mu1).^2./(2.*sigma1.^2));
+    y2=b./sqrt(2.*pi.*sigma2.^2).*exp(-(x-mu2).^2./(2.*sigma2.^2));
+    y=y1+y2;
+
+
+    plot(x,y1,'r','LineWidth',3);
+    hold on
+    plot(x,y2,'g','LineWidth',3);
+    hold on
+    plot(x,y,'k','LineWidth',3);
+    hold on
+    lgd = legend('Angles','G1','G2','Mix');
+    title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf("μ1 = %.1f", mu1), sprintf("μ2 = %.1f", mu2)})
+    xlabel('Angle (Degrees)')
+    ylabel('Frequency')
+    xlim([0 100])
+    xticks([0:10:100])
+    title(strcat("Left Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(size(angleData,1)), " Structures"), 'Interpreter','none')
+    set(gca, 'linewidth', 2, 'fontweight','bold', 'fontsize',16)
+    saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), " bp Gaussian Mixture (LSQ)"), 'png')
 end
