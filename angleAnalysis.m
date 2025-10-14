@@ -278,57 +278,16 @@ end
 %% 2 Gaussian Mixture using Least Squares Fitting (means bounded)
 
 if latches==1
-    lb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
-    ub = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
-    plotLSQ(leftAngle_strut_correction, lb, ub, specificDir, bp)
-    % % * * * * * * * * **%to here** * * * * * * * *
-    % %get the pdf
-    % [CdfF,CdfX] = ecdf(a,'Function','cdf');
-    % BinInfo.rule = 3;
-    % BinInfo.nbins = 22;  
-    % manualBins = 0:5:100;
-    % % binwidth = 5.6;% * * * * * * * * **%bar #** * * * * * * * *
-    % [~,BinEdge] = internal.stats.histbins(a,[],[],BinInfo,CdfF,CdfX);
-    % [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',manualBins);
-    % % save('Testdataforfitting2G.mat','BinHeight','BinCenter')
-    % %% 
+    if strcmp(bp{1}(1:6),'000000')
+        rightLb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
+        rightUb = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+        plotLSQ(rightAngle_strut_correction, rightLb, rightUb, specificDir, bp, 'right')
+    else
+        leftLb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
+        leftUb = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+        plotLSQ(leftAngle_strut_correction, leftLb, leftUb, specificDir, bp, 'left')
+    end
     
-    % %get the mu sigma by transfering the original problem into optimization problem
-    % xopt=sol_opt3(BinHeight,BinCenter, lb, ub);
-    % %% 
-    
-    % %plot the results
-    % gaussianMixtureLSQ = figure('Position', [500 500 900 500]);
-    % bar(BinCenter,BinHeight)
-    % hold on
-    % mu1=xopt(1);
-    % sigma1=xopt(2);
-    % mu2=xopt(3);
-    % sigma2=xopt(4);
-    % a = xopt(5);
-    % b = xopt(6);
-    
-    % x=0:1:180;      %specify the x domain
-    % y1=a./sqrt(2.*pi.*sigma1.^2).*exp(-(x-mu1).^2./(2.*sigma1.^2));
-    % y2=b./sqrt(2.*pi.*sigma2.^2).*exp(-(x-mu2).^2./(2.*sigma2.^2));
-    % y=y1+y2;
-    
-    
-    % plot(x,y1,'r','LineWidth',3);
-    % hold on
-    % plot(x,y2,'g','LineWidth',3);
-    % hold on
-    % plot(x,y,'k','LineWidth',3);
-    % hold on
-    % lgd = legend('Angles','G1','G2','Mix');
-    % title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf('μ1 = %.1f',mu1), sprintf('μ2 = %.1f',mu2)})
-    % xlabel('Angle (Degrees)')
-    % ylabel('Frequency')
-    % xlim([0 100])
-    % xticks([0:10:100])
-    % title(strcat("Left Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(numCorrectedStructures), " Structures"), 'Interpreter','none')
-    % set(gca, 'linewidth', 2, 'fontweight','bold', 'fontsize',16)
-    % saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), " bp Gaussian Mixture (LSQ)"), 'png')
 end
 %% 3 Gaussian Mixture using Least Squares Fitting (means bounded)
 
@@ -483,7 +442,7 @@ end
 % disp('Left > 85:')
 % find(leftAngle>85)*3
 end
-function plotLSQ(angleData, lb, ub, specificDir, bp)
+function plotLSQ(angleData, lb, ub, specificDir, bp, side)
     a=angleData;
     % * * * * * * * * **%to here** * * * * * * * *
     %get the pdf
@@ -530,7 +489,11 @@ function plotLSQ(angleData, lb, ub, specificDir, bp)
     ylabel('Frequency')
     xlim([0 100])
     xticks([0:10:100])
-    title(strcat("Left Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(size(angleData,1)), " Structures"), 'Interpreter','none')
+    if side=="right"
+        title(strcat("Right Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(size(angleData,1)), " Structures"), 'Interpreter','none')
+    else
+        title(strcat("Left Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(size(angleData,1)), " Structures"), 'Interpreter','none')
+    end
     set(gca, 'linewidth', 2, 'fontweight','bold', 'fontsize',16)
-    saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), " bp Gaussian Mixture (LSQ)"), 'png')
+    saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), "bp (LSQ)"), 'png')
 end
