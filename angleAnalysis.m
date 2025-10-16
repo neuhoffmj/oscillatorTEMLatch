@@ -1,14 +1,20 @@
 clear
 
-for bp = ["000600_000000", "000700_000000", "001500_000000", "000000_001500"]
+for bp = ["000600_000000", "000700_000000", "000800_000000", "000000_000600","000000_000700", "001500_000000", "000000_001500"]
+% for bp = ["000000_000000"]
 % clc
-close all    
+% close all    
+inputSpreadsheet000000_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/Angle Analysis/Publishable Neu Osc Diff/000000_000000/Corrected_ML/angles.csv";
 inputSpreadsheet000000_001500MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/000_0150 crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet001500_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/0150_000 crops/Cropped_Images/NN/angles.csv";
 % inputSpreadsheet000700_000600MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-7 Oscillator Controls and sm samples/070_060 crops/Cropped_Images/NN/angles.csv";
 % inputSpreadsheet000600_000700MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/24-10-29 Osc Single Molecule/6_7/56kx crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet000600_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-08-28 Oscillator/L6 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
 inputSpreadsheet000700_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-09-23 Oscillator/L7 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
+inputSpreadsheet000800_000000MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-09-23 Oscillator/L8 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
+
+inputSpreadsheet000000_000600MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-08-27 Oscillator/R6 (fine)/50kx/Cropped_Images/NN/angles.csv";
+inputSpreadsheet000000_000700MLCorrected = "C:/Users/viper/Documents/Research/Data/TEM/From Nils/2025-08-27 Oscillator/R7 (fine)/50kx crops/Cropped_Images/NN/angles.csv";
 
 % bp = ['000600_000000'];
 % inputSpreadsheet = inputSpreadsheet000600_000000MLCorrected;
@@ -278,13 +284,15 @@ end
 %% 2 Gaussian Mixture using Least Squares Fitting (means bounded)
 
 if latches==1
+    % Right Latch, plot Right Angle
     if strcmp(bp{1}(1:6),'000000')
-        rightLb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
-        rightUb = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+        rightLb = [22, 5, 54, 15, 0, 0];        %uppper bound of 
+        rightUb = [32, 8, 56, 16, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
         plotLSQ(rightAngle_strut_correction, rightLb, rightUb, specificDir, bp, 'right')
     else
-        leftLb = [21, 7, 45, 13, 0, 0];            %uppper bound of 
-        leftUb = [32, 13, 55, 19, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+    % Left Latch, plot Left Angle
+        leftLb = [21, 7, 46, 15, 0, 0];        %uppper bound of mu1,sigma1,mu2,sigma2, A, B
+        leftUb = [32, 10, 48, 16, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
         plotLSQ(leftAngle_strut_correction, leftLb, leftUb, specificDir, bp, 'left')
     end
     
@@ -439,8 +447,8 @@ if saveClosedFrac
     end    
 end
 
-% disp('Left > 85:')
-% find(leftAngle>85)*3
+disp('Right > 90°:')
+find(rightAngle>90)*3
 end
 function plotLSQ(angleData, lb, ub, specificDir, bp, side)
     a=angleData;
@@ -484,7 +492,7 @@ function plotLSQ(angleData, lb, ub, specificDir, bp, side)
     plot(x,y,'k','LineWidth',3);
     hold on
     lgd = legend('Angles','G1','G2','Mix');
-    title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf("μ1 = %.1f", mu1), sprintf("μ2 = %.1f", mu2)})
+    title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf("μ1 = %.1f, σ1 = %.1f", mu1, sigma1), sprintf("μ2 = %.1f, σ2 = %.1f", mu2, sigma2)})
     xlabel('Angle (Degrees)')
     ylabel('Frequency')
     xlim([0 100])
