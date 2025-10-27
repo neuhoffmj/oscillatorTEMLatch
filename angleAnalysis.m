@@ -1,6 +1,7 @@
 clear
-
+sampleInd = 1;
 for bp = ["000600_000000", "000700_000000", "000800_000000", "000000_000600","000000_000700", "001500_000000", "000000_001500"]
+sampleInd = sampleInd + 1;
 % for bp = ["000000_000000"]
 % clc
 % close all    
@@ -284,36 +285,54 @@ end
 %% 2 Gaussian Mixture using Least Squares Fitting (means bounded)
 
 if latches==1
-    binSizes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    as = zeros(1, length(binSizes));
-    mus1 = zeros(1, length(binSizes));
-    sigmas1 = zeros(1, length(binSizes));
-    mus2 = zeros(1, length(binSizes));
-    sigmas2 = zeros(1, length(binSizes));
-    i=0;
-    for binSize = binSizes
-        i=i+1;
-        % Right Latch, plot Right Angle
-        if strcmp(bp{1}(1:6),'000000')
-            rightLb = [22, 5, 54, 15, 0, 0];        %uppper bound of 
-            rightUb = [32, 8, 56, 16, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
-            [a, mu1, sigma1, mu2, sigma2] = plotLSQ(rightAngle_strut_correction, rightLb, rightUb, specificDir, bp, 'right', binSize);
-            
-        else
-        % Left Latch, plot Left Angle
-            leftLb = [21, 7, 46, 15, 0, 0];        %uppper bound of mu1,sigma1,mu2,sigma2, A, B
-            leftUb = [32, 10, 48, 16, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
-            [a, mu1, sigma1, mu2, sigma2] = plotLSQ(leftAngle_strut_correction, leftLb, leftUb, specificDir, bp, 'left', binSize);
+    numBootstrapSamples = 40;  % Number of bootstrap samples
+    as = zeros(1, numBootstrapSamples);
+    mus1 = zeros(1, numBootstrapSamples);
+    sigmas1 = zeros(1, numBootstrapSamples);
+    mus2 = zeros(1, numBootstrapSamples);
+    sigmas2 = zeros(1, numBootstrapSamples);
+    
+    binSize = 5;
+    % Generate bootstrap samples
+    bootstrapInds = 1:numBootstrapSamples;
+    
+    if strcmp(bp{1}(1:6),'000000')
+        rightLb = [22, 5, 54, 15, 0, 0];        %uppper bound of 
+        rightUb = [32, 8, 56, 16, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+        n = length(rightAngle_strut_correction);
+        bootstrapSamples = zeros(numBootstrapSamples, n);
+        for i = bootstrapInds
+            bootstrapSamples(i, :) = rightAngle_strut_correction(randi(n, 1, n));  % Sampling with replacement
+            [a, mu1, sigma1, mu2, sigma2] = fitLSQ(bootstrapSamples(i, :), rightLb, rightUb, specificDir, bp, 'right', binSize);
+            as(i) = a;
+            mus1(i) = mu1;
+            sigmas1(i) = sigma1;
+            mus2(i) = mu2;
+            sigmas2(i) = sigma2;
         end
-        as(i) = a;
-        mus1(i) = mu1;
-        sigmas1(i) = sigma1;
-        mus2(i) = mu2;
-        sigmas2(i) = sigma2;
+    else
+    % Left Latch, plot Left Angle
+        leftLb = [21, 7, 46, 15, 0, 0];        %uppper bound of mu1,sigma1,mu2,sigma2, A, B
+        leftUb = [32, 10, 48, 16, 1, 1];       %lower bound of mu1,sigma1,mu2,sigma2, A, B
+        n = length(leftAngle_strut_correction);
+        bootstrapSamples = zeros(numBootstrapSamples, n);
+        for i = bootstrapInds
+            bootstrapSamples(i, :) = leftAngle_strut_correction(randi(n, 1, n));  % Sampling with replacement
+            [a, mu1, sigma1, mu2, sigma2] = fitLSQ(bootstrapSamples(i, :), leftLb, leftUb, specificDir, bp, 'left', binSize);
+            as(i) = a;
+            mus1(i) = mu1;
+            sigmas1(i) = sigma1;
+            mus2(i) = mu2;
+            sigmas2(i) = sigma2;
+        end
     end
-    fittedParamsTable = table(binSizes', as', mus1', sigmas1', mus2', sigmas2', ...
+    
+    fittedParamsTable = table(bootstrapInds', as', mus1', sigmas1', mus2', sigmas2', ...
         'VariableNames', {'BinSize', 'A', 'Mu1', 'Sigma1', 'Mu2', 'Sigma2'});
-    writetable(fittedParamsTable, strcat(startingDir, "/Fitted Params vs Bin Size.xlsx"), 'Sheet', bp);
+    writetable(fittedParamsTable, strcat(startingDir, "/bootstrapped_params.xlsx"), 'Sheet', bp);
+    fittedParamsTable = table(std(as), median(as), std(mus1), median(mus1), std(sigmas1), median(sigmas1), std(mus2), median(mus2), std(sigmas2), median(sigmas2), ...
+        'VariableNames', {'Std_A', 'Median_A', 'Std_Mu1', 'Median_Mu1', 'Std_Sigma1', 'Median_Sigma1', 'Std_Mu2', 'Median_Mu2', 'Std_Sigma2', 'Median_Sigma2'});
+    writetable(fittedParamsTable, strcat(startingDir, "/bootstrapped_params.xlsx"), 'Sheet', strcat(bp, '_summary'));
 end
 %% 3 Gaussian Mixture using Least Squares Fitting (means bounded)
 
@@ -468,14 +487,14 @@ end
 disp('Right > 90°:')
 find(rightAngle>90)*3
 end
-function [a, mu1, sigma1, mu2, sigma2] = plotLSQ(angleData, lb, ub, specificDir, bp, side, binSpacing)
+function [a, mu1, sigma1, mu2, sigma2] = fitLSQ(angleData, lb, ub, specificDir, bp, side, binSpacing)
     a=angleData;
     % * * * * * * * * **%to here** * * * * * * * *
     %get the pdf
     [CdfF,CdfX] = ecdf(a,'Function','cdf');
     BinInfo.rule = 3;
     BinInfo.nbins = 22;  
-    manualBins = 0:binSpacing:100;
+    manualBins = 0:binSpacing:120;
     % binwidth = 5.6;% * * * * * * * * **%bar #** * * * * * * * *
     [~,BinEdge] = internal.stats.histbins(a,[],[],BinInfo,CdfF,CdfX);
     [BinHeight,BinCenter] = ecdfhist(CdfF,CdfX,'edges',manualBins);
@@ -485,42 +504,10 @@ function [a, mu1, sigma1, mu2, sigma2] = plotLSQ(angleData, lb, ub, specificDir,
     %get the mu sigma by transfering the original problem into optimization problem
     xopt=twoGaussMixMinSquare(BinHeight,BinCenter, lb, ub);
     %% 
-
-    %plot the results
-    gaussianMixtureLSQ = figure('Position', [500 500 900 500], 'visible','off');
-    bar(BinCenter,BinHeight)
-    hold on
     mu1=xopt(1);
     sigma1=xopt(2);
     mu2=xopt(3);
     sigma2=xopt(4);
     a = xopt(5);
     b = xopt(6);
-
-    x=0:1:180;      %specify the x domain
-    y1=a./sqrt(2.*pi.*sigma1.^2).*exp(-(x-mu1).^2./(2.*sigma1.^2));
-    y2=b./sqrt(2.*pi.*sigma2.^2).*exp(-(x-mu2).^2./(2.*sigma2.^2));
-    y=y1+y2;
-
-
-    plot(x,y1,'r','LineWidth',3);
-    hold on
-    plot(x,y2,'g','LineWidth',3);
-    hold on
-    plot(x,y,'k','LineWidth',3);
-    hold on
-    lgd = legend('Angles','G1','G2','Mix');
-    title(lgd, {sprintf('Closed fraction = %.2f', a), sprintf("μ1 = %.1f, σ1 = %.1f", mu1, sigma1), sprintf("μ2 = %.1f, σ2 = %.1f", mu2, sigma2)})
-    xlabel('Angle (Degrees)')
-    ylabel('Frequency')
-    xlim([0 100])
-    xticks([0:10:100])
-    if side=="right"
-        title(strcat("Right Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(size(angleData,1)), " Structures"), 'Interpreter','none')
-    else
-        title(strcat("Left Angles ", num2str(bp), " bp Gaussian Mixture (LSQ), ", num2str(size(angleData,1)), " Structures"), 'Interpreter','none')
-    end
-    % fittedParams = [a, mu1, sigma1, mu2, sigma2];
-    set(gca, 'linewidth', 2, 'fontweight','bold', 'fontsize',16)
-    saveas(gaussianMixtureLSQ, strcat(specificDir,num2str(bp), "bp (LSQ) Bin spacing ", num2str(binSpacing)), 'png')
 end
