@@ -313,7 +313,7 @@ if latches==1
     end
     fittedParamsTable = table(binSizes', as', mus1', sigmas1', mus2', sigmas2', ...
         'VariableNames', {'BinSize', 'A', 'Mu1', 'Sigma1', 'Mu2', 'Sigma2'});
-    writetable(fittedParamsTable, strcat(startingDir, " Fitted Params vs Bin Size.xlsx"), 'Sheet', bp);
+    writetable(fittedParamsTable, strcat(startingDir, "/Fitted Params vs Bin Size.xlsx"), 'Sheet', bp);
 end
 %% 3 Gaussian Mixture using Least Squares Fitting (means bounded)
 
@@ -487,7 +487,7 @@ function [a, mu1, sigma1, mu2, sigma2] = plotLSQ(angleData, lb, ub, specificDir,
     %% 
 
     %plot the results
-    gaussianMixtureLSQ = figure('Position', [500 500 900 500]);
+    gaussianMixtureLSQ = figure('Position', [500 500 900 500], 'visible','off');
     bar(BinCenter,BinHeight)
     hold on
     mu1=xopt(1);
