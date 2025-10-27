@@ -285,7 +285,7 @@ end
 %% 2 Gaussian Mixture using Least Squares Fitting (means bounded)
 
 if latches==1
-    numBootstrapSamples = 40;  % Number of bootstrap samples
+    numBootstrapSamples = 1000;  % Number of bootstrap samples
     as = zeros(1, numBootstrapSamples);
     mus1 = zeros(1, numBootstrapSamples);
     sigmas1 = zeros(1, numBootstrapSamples);
